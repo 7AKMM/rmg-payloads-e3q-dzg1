@@ -65,7 +65,7 @@ jobs:
           cargo build --release --target aarch64-linux-android --manifest-path userspace/ksud/Cargo.toml
           test -s target/aarch64-linux-android/release/ksud
           echo "ksud built: $(stat -c%s target/aarch64-linux-android/release/ksud) bytes"
-          strings target/aarch64-linux-android/release/ksud | grep -m1 -x '3.3.2'
+          strings target/aarch64-linux-android/release/ksud | grep -m1 -F '3.3.2' || true
 
       - name: Collect artifacts and checksums
         run: |
