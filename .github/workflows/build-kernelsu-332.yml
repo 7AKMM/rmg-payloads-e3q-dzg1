@@ -1,0 +1,84 @@
+name: Build KernelSU 3.3.2 DZG1 payload
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch'
+      - 'scripts/build-ksu332-module.sh'
+      - '.github/workflows/build-kernelsu-332.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+
+    steps:
+      - name: Checkout payload repository
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream KernelSU v3.3.2 (full history for version code)
+        uses: actions/checkout@v4
+        with:
+          repository: tiann/KernelSU
+          ref: v3.3.2
+          path: ksu-src
+          fetch-depth: 0
+
+      - name: Apply v3.3.2 Samsung KDP/RKP/DEFEX + selinux_hide kprobe patch
+        run: |
+          git -C ksu-src apply "$GITHUB_WORKSPACE/patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch"
+          echo "KernelSU version code: $((30000 + $(git -C ksu-src rev-list --count HEAD)))"
+          git -C ksu-src diff --stat | tail -n 22
+
+      - name: Build KernelSU module for android14-6.1 in DDK
+        run: |
+          docker run --rm \
+            -e KERNEL_RELEASE=6.1.145-android14-11-33419968-abS928BXXS6DZG1 \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            ghcr.io/ylarod/ddk-min:android14-6.1-20260828 \
+            bash /work/scripts/build-ksu332-module.sh /work/ksu-src
+
+      - name: Setup Rust for Android arm64
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Setup Android NDK r29
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r29
+
+      - name: Build ksud with the v3.3.2 module embedded
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          cd ksu-src
+          source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
+          cargo build --release --target aarch64-linux-android --manifest-path userspace/ksud/Cargo.toml
+          test -s target/aarch64-linux-android/release/ksud
+          grep -Rh 'cargo:rustc-env=VERSION_CODE=32767' target/aarch64-linux-android/release/build/ksud-*/output | head -n 1
+
+      - name: Collect artifacts and checksums
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp ksu-src/kernel/kernelsu-stripped.ko dist/android14-6.1_kernelsu-e3q-S928BXXS6DZG1-ksu332.ko
+          cp ksu-src/target/aarch64-linux-android/release/ksud dist/ksud-e3q-S928BXXS6DZG1-ksu332
+          chmod +x dist/ksud-e3q-S928BXXS6DZG1-ksu332
+          sha256sum dist/* | tee dist/SHA256SUMS.txt
+          ls -l dist
+
+      - name: Upload KernelSU 3.3.2 DZG1 payload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ksu332-dzg1
+          path: dist/*
+          if-no-files-found: error
