@@ -38,6 +38,14 @@ test -s kernelsu.ko
 llvm-strip -d kernelsu.ko -o kernelsu-stripped.ko
 modinfo kernelsu-stripped.ko | grep -E '^(name|version|vermagic):'
 
+# v3.3.2 added the inode_setxattr hide point. On Samsung RKP it must have a
+# kprobe route too, otherwise ksu_lsm_hook() fails and the whole feature rolls
+# back. Fail the build if that fallback is missing.
+grep -a -q 'selinux_hide: inode_setxattr: kprobe route active' kernelsu-stripped.ko || {
+  echo "ERROR: inode_setxattr kprobe fallback missing from module" >&2
+  exit 1
+}
+
 # ksud embeds this exact path name and picks it for the android14-6.1 KMI.
 cp kernelsu-stripped.ko "$SRC/userspace/ksud/bin/aarch64/android14-6.1_kernelsu.ko"
 echo "module size: $(stat -c%s kernelsu-stripped.ko)"
