@@ -15,12 +15,17 @@ people's work. Everything here that is not ours is credited below.
 - **[rushiranpise/Root-My-Galaxy-Payloads](https://github.com/rushiranpise/Root-My-Galaxy-Payloads)** —
   the fork whose KernelSU v3.2.5 Samsung patch is vendored here as
   `patches/KernelSU-v3.2.5-samsung-kdp-rkp-defex.patch` and used to build the
-  module and daemon. Its `KernelSU-v3.3.1-samsung-kdp-rkp-defex.patch` is the
-  base of the v3.3.2 patch.
+  module and daemon. Its merged
+  [PR #30](https://github.com/rushiranpise/Root-My-Galaxy-Payloads/pull/30)
+  (author `cicoperfetto32-ux`) is the source of
+  `patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch` and its
+  `selinux_inode_setxattr` kprobe fallback.
 - **[malachinum/SamTimer-KSU](https://github.com/malachinum/SamTimer-KSU)** at
-  commit `ddece48ccad300484b5492343d24134b6c429f0c` — the community rebase of
-  the Samsung KDP/RKP/DEFEX + `selinux_hide` kprobe patch onto KernelSU
-  v3.3.2, used as the reference for `patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch`.
+  commit `ddece48ccad300484b5492343d24134b6c429f0c` — the first community
+  rebase of the Samsung KDP/RKP/DEFEX + `selinux_hide` patch onto KernelSU
+  v3.3.2. It covered four hide points but not the new v3.3.2 fifth
+  `inode_setxattr` point, so the first build was replaced by the merged
+  `rushiranpise` patch above.
 
 Both catalogs are forks of one another; this repository is a third, much
 smaller derivative that serves exactly one device.
@@ -30,7 +35,8 @@ smaller derivative that serves exactly one device.
 The KernelSU feature this build exists for is upstream KernelSU's
 `selinux_hide` (feature id 4, "SELinux Hide - sanitize /sys/fs/selinux access
 results for app UIDs"). On Samsung's KDP/RKP kernels its stock implementation
-cannot install, because the four hook slots it writes are in read-only memory.
+cannot install, because the hook slots it writes are in read-only memory.
+KernelSU v3.3.2 added a fifth point, `selinux_inode_setxattr`.
 
 The kprobe fallback that makes it install comes from:
 
@@ -44,6 +50,9 @@ The kprobe fallback that makes it install comes from:
   (`slot patched` / `kprobe route active` / `kprobe err`), a `find_kernel_symbol_exact`
   lookup for `selinux_setprocattr`, and the fix that reports the feature as
   disabled when an enable is refused instead of before it.
+- **[PR #30](https://github.com/rushiranpise/Root-My-Galaxy-Payloads/pull/30)** —
+  the v3.3.2 rebase with the fifth `selinux_inode_setxattr` kprobe route. Its
+  teardown and probe-context recursion-guard fixes are part of the patch.
 
 Our contribution is limited to: building that patch for the DZG1 release string,
 packaging the module and daemon as a pair, and publishing the feed entry that

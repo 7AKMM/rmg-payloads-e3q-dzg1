@@ -20,7 +20,7 @@ This is meant to be added as a payload source in **Root My Galaxy Next**
 above: only the DZG1 pair, the feed entry for it, and the verification record
 are ours.
 
-## Latest build — KernelSU v3.3.2 (build-verified, device test pending)
+## Latest build — KernelSU v3.3.2 r2 (all five selinux_hide kprobe fallbacks)
 
 The feed now starts with `e3q-S928BXXS6DZG1-ksu332` (display name
 **Galaxy S24 Ultra (International) | DZG1 | KernelSU 3.3.2 + SELinux hide (latest)**).
@@ -29,26 +29,31 @@ KernelSU half to the latest official release:
 
 | File | Size | SHA-256 |
 |---|---:|---|
-| `kernelsu/android14-6.1_kernelsu-e3q-S928BXXS6DZG1-ksu332.ko` | 512,800 | `f68e49f9663a6810bf6afeb73f0d4589f53bde8993d9d9fc812cdeba8994e306` |
-| `kernelsu/ksud-e3q-S928BXXS6DZG1-ksu332` | 3,997,776 | `3ca1f17773053969709b71032593706b7fe2954bc7a7dfef45718f022b0fb28a` |
+| `kernelsu/android14-6.1_kernelsu-e3q-S928BXXS6DZG1-ksu332.ko` | 514,552 | `c4ddaa8e5a61d6bcdb1d344e445a5d3d6394239d8e60a2126a826c91a58dd72c` |
+| `kernelsu/ksud-e3q-S928BXXS6DZG1-ksu332` | 4,000,592 | `b0158820130f882204a1e98bb15560584833b43588d2a4a096bae4fe14ac825e` |
 
 - Upstream tag **v3.3.2** (`fdd2012b811825045f757d6dc502707558f140f7`), version code **32767**
   (30000 + 2767 commits). Manager required: `KernelSU_v3.3.2_32767-release.apk`.
-- Patch: `patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch` — the
-  `rushiranpise` Samsung KDP/RKP/DEFEX + `selinux_hide` kprobe patch carried
-  onto v3.3.2; the rebase was based on the v3.3.2 tree in
-  `malachinum/SamTimer-KSU` (commit `ddece48c`), then fixed here to build the
-  v3.3.2 preinit runner and to use the correct 32767 fallback version code.
+- Patch: `patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch` — the merged
+  `rushiranpise` v3.3.2 Samsung KDP/RKP/DEFEX patch from PR #30. It adds the
+  missing kprobe fallback for the new fifth hide point, `selinux_inode_setxattr`,
+  along with the existing context/access/setprocattr/status routes. Without
+  that route `ksu_lsm_hook()` is refused on Samsung RKP and enabling
+  `selinux_hide` rolls back all five hooks. Two small build fixes are kept in
+  the patch: the 32767 fallback version code and the preinit runner include path.
 - Module built in `ghcr.io/ylarod/ddk-min:android14-6.1-20260828` with the
   DZG1 release string; `ksud` built for `aarch64-linux-android` with NDK r29
   and the module embedded.
 - Reproducible build: GitHub Actions workflow `.github/workflows/build-kernelsu-332.yml`
-  (run [52465075717](https://github.com/7AKMM/rmg-payloads-e3q-dzg1/actions/runs/52465075717)).
-- **Status: build-verified only.** The exploit half is the same
-  `cve-2026-43499-app-diag.so` that is device-verified below; the new
-  KernelSU 3.3.2 module and daemon have not yet been run on an SM-S928B / DZG1.
-  The 3.2.5 target is still in the feed as a fallback — select
-  `e3q-S928BXXS6DZG1-ksu325-working` from the payload sheet to return to it.
+  (run [52467895329](https://github.com/7AKMM/rmg-payloads-e3q-dzg1/actions/runs/52467895329)).
+  The module build now fails if the `inode_setxattr` kprobe fallback string is
+  missing from the compiled module.
+- **Status:** the first 3.3.2 build (r1) loaded and rooted on SM-S928B / DZG1,
+  but `selinux_hide` was inactive because the patch lacked the fifth
+  `inode_setxattr` kprobe fallback. r2 above is the fix; confirmation of
+  `selinux_hide` on the device is pending. The 3.2.5 target is still in the feed
+  as a fallback — select `e3q-S928BXXS6DZG1-ksu325-working` from the payload
+  sheet to return to it.
 
 ## Device-verified build — KernelSU v3.2.5 (2026-11-09)
 
