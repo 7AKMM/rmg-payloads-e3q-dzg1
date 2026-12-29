@@ -20,8 +20,40 @@ This is meant to be added as a payload source in **Root My Galaxy Next**
 above: only the DZG1 pair, the feed entry for it, and the verification record
 are ours.
 
+## Latest build — KernelSU v3.3.2 (build-verified, device test pending)
 
-## What it contains
+The feed now starts with `e3q-S928BXXS6DZG1-ksu332` (display name
+**Galaxy S24 Ultra (International) | DZG1 | KernelSU 3.3.2 + SELinux hide (latest)**).
+It copies the same exploit half as the known-good entry and swaps only the
+KernelSU half to the latest official release:
+
+| File | Size | SHA-256 |
+|---|---:|---|
+| `kernelsu/android14-6.1_kernelsu-e3q-S928BXXS6DZG1-ksu332.ko` | 512,800 | `f68e49f9663a6810bf6afeb73f0d4589f53bde8993d9d9fc812cdeba8994e306` |
+| `kernelsu/ksud-e3q-S928BXXS6DZG1-ksu332` | 3,997,776 | `3ca1f17773053969709b71032593706b7fe2954bc7a7dfef45718f022b0fb28a` |
+
+- Upstream tag **v3.3.2** (`fdd2012b811825045f757d6dc502707558f140f7`), version code **32767**
+  (30000 + 2767 commits). Manager required: `KernelSU_v3.3.2_32767-release.apk`.
+- Patch: `patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch` — the
+  `rushiranpise` Samsung KDP/RKP/DEFEX + `selinux_hide` kprobe patch carried
+  onto v3.3.2; the rebase was based on the v3.3.2 tree in
+  `malachinum/SamTimer-KSU` (commit `ddece48c`), then fixed here to build the
+  v3.3.2 preinit runner and to use the correct 32767 fallback version code.
+- Module built in `ghcr.io/ylarod/ddk-min:android14-6.1-20260828` with the
+  DZG1 release string; `ksud` built for `aarch64-linux-android` with NDK r29
+  and the module embedded.
+- Reproducible build: GitHub Actions workflow `.github/workflows/build-kernelsu-332.yml`
+  (run [52465075717](https://github.com/7AKMM/rmg-payloads-e3q-dzg1/actions/runs/52465075717)).
+- **Status: build-verified only.** The exploit half is the same
+  `cve-2026-43499-app-diag.so` that is device-verified below; the new
+  KernelSU 3.3.2 module and daemon have not yet been run on an SM-S928B / DZG1.
+  The 3.2.5 target is still in the feed as a fallback — select
+  `e3q-S928BXXS6DZG1-ksu325-working` from the payload sheet to return to it.
+
+## Device-verified build — KernelSU v3.2.5 (2026-11-09)
+
+This was the original pair. It remains second in the feed and is the one that
+was actually tested on the SM-S928B / DZG1.
 
 | File | Size | SHA-256 |
 |---|---:|---|
@@ -62,11 +94,13 @@ RKP accepts, and reports which route each slot took.
 1. **Settings → Payload Management → Payload Sources → Add**:
    `7AKMM/rmg-payloads-e3q-dzg1`, branch `main`.
 2. Open the payload sheet and pick
-   **Galaxy S24 Ultra (International) | DZG1 | KernelSU 3.2.5 + SELinux hide fix**
-   (`e3q-S928BXXS6DZG1-ksu325`). It is offered as the exact kernel-release match
-   for `S928BXXS6DZG1`.
+   **Galaxy S24 Ultra (International) | DZG1 | KernelSU 3.3.2 + SELinux hide (latest)**
+   (`e3q-S928BXXS6DZG1-ksu332`). It is the first exact kernel-release match for
+   `S928BXXS6DZG1` and needs the `3.3.2` manager. If you want the previously
+   device-verified pair instead, pick `e3q-S928BXXS6DZG1-ksu325-working` and
+   use the `3.2.5` manager.
 3. Run. The app downloads this `ksud`, stages it, and the run log should say
-   `KernelSU 3.2.5` for the manager.
+   `KernelSU 3.3.2` for the manager.
 
 ## Verifying SELinux Hide after the run
 
@@ -92,6 +126,21 @@ A `kprobe err:` line means that slot could not be diverted.
   one without the other.
 
 ## Rebuilding
+
+The v3.3.2 pair is built by the GitHub Actions workflow
+`.github/workflows/build-kernelsu-332.yml` (workflow_dispatch, or push to
+`main` touching the patch/workflow). Locally, with Docker:
+
+```sh
+git clone --branch v3.3.2 https://github.com/tiann/KernelSU ksu-src
+git -C ksu-src apply ../patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch
+docker run --rm -e KERNEL_RELEASE=6.1.145-android14-11-33419968-abS928BXXS6DZG1 \
+  -v "$PWD/..:/work" -w /work \
+  ghcr.io/ylarod/ddk-min:android14-6.1-20260828 \
+  bash /work/scripts/build-ksu332-module.sh /work/ksu-src
+```
+
+The previous v3.2.5 pair was rebuilt as follows:
 
 ```sh
 git clone --branch v3.2.5 https://github.com/tiann/KernelSU

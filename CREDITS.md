@@ -15,7 +15,12 @@ people's work. Everything here that is not ours is credited below.
 - **[rushiranpise/Root-My-Galaxy-Payloads](https://github.com/rushiranpise/Root-My-Galaxy-Payloads)** —
   the fork whose KernelSU v3.2.5 Samsung patch is vendored here as
   `patches/KernelSU-v3.2.5-samsung-kdp-rkp-defex.patch` and used to build the
-  module and daemon.
+  module and daemon. Its `KernelSU-v3.3.1-samsung-kdp-rkp-defex.patch` is the
+  base of the v3.3.2 patch.
+- **[malachinum/SamTimer-KSU](https://github.com/malachinum/SamTimer-KSU)** at
+  commit `ddece48ccad300484b5492343d24134b6c429f0c` — the community rebase of
+  the Samsung KDP/RKP/DEFEX + `selinux_hide` kprobe patch onto KernelSU
+  v3.3.2, used as the reference for `patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch`.
 
 Both catalogs are forks of one another; this repository is a third, much
 smaller derivative that serves exactly one device.
@@ -46,14 +51,16 @@ points at them.
 
 ## Kernel and userspace
 
-- **[tiann/KernelSU](https://github.com/tiann/KernelSU)** v3.2.5
-  (`b0bc817b4e966aa6aa830834eaf6ef765d821d40`) — the kernel module and `ksud`
-  this pair is built from.
+- **[tiann/KernelSU](https://github.com/tiann/KernelSU)** — the kernel module
+  and `ksud` these pairs are built from. v3.2.5 is
+  `b0bc817b4e966aa6aa830834eaf6ef765d821d40`; v3.3.2 is
+  `fdd2012b811825045f757d6dc502707558f140f7` (version code 32767).
 - **Samsung KDP/RKP/DEFEX delta** — maintained in the `rushiranpise` patch named
   above, itself derived from the work published in the upstream catalog.
-- **DDK build image** `ghcr.io/ylarod/ddk-min:android14-6.1-20260313` — the
-  kernel tree the module is compiled against.
-- **Android NDK r28** — the `ksud` cross-compile.
+- **DDK build images** — `ghcr.io/ylarod/ddk-min:android14-6.1-20260313` for
+  v3.2.5 and `ghcr.io/ylarod/ddk-min:android14-6.1-20260828` for v3.3.2.
+- **Android NDK r28** (v3.2.5) and **r29** (v3.3.2, GitHub Actions) — the
+  `ksud` cross-compiles.
 
 ## Exploit payload
 
@@ -72,10 +79,13 @@ project to **NebuSec / CyberMeowfia** (see e.g. the acknowledgements in
 
 ## What is ours
 
-- `support/targets-v3.json` — one entry, `e3q-S928BXXS6DZG1-ksu325*`, for the
-  SM-S928B on `S928BXXS6DZG1`.
+- `support/targets-v3.json` — the `e3q-S928BXXS6DZG1-ksu325*` entries and the
+  newer `e3q-S928BXXS6DZG1-ksu332` entry for the SM-S928B on `S928BXXS6DZG1`.
 - `kernelsu/android14-6.1_kernelsu-e3q-S928BXXS6DZG1-kdp.ko` and
-  `kernelsu/ksud-e3q-S928BXXS6DZG1-kdp` — the pair built for that release.
+  `kernelsu/ksud-e3q-S928BXXS6DZG1-kdp` — the v3.2.5 pair.
+- `kernelsu/android14-6.1_kernelsu-e3q-S928BXXS6DZG1-ksu332.ko` and
+  `kernelsu/ksud-e3q-S928BXXS6DZG1-ksu332` — the v3.3.2 pair built by the
+  GitHub Actions workflow, plus the v3.3.2 patch.
 - The build and verification record in `README.md`.
 
 Nothing here is redistributed under a different licence than its upstream:

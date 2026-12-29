@@ -2,6 +2,28 @@
   "schemaVersion": 3,
   "payloads": [
     {
+      "payloadId": "e3q-S928BXXS6DZG1-ksu332",
+      "displayName": "Galaxy S24 Ultra (International) | DZG1 | KernelSU 3.3.2 + SELinux hide (latest)",
+      "models": [
+        "SM-S928B"
+      ],
+      "kernelVersions": [
+        "6.1.145",
+        "6.1.145-android14-11-33419968-abS928BXXS6DZG1"
+      ],
+      "exploit": {
+        "url": "https://raw.githubusercontent.com/7AKMM/rmg-payloads-e3q-dzg1/main/artifacts/e3q-S928BXXS6DZG1/cve-2026-43499-app-diag.so",
+        "size": 104128,
+        "sha256": "c3804ea68ab65fecf1696800d440a0f8551415d76cd31b7dc3d63ffe21308f1a"
+      },
+      "kernelsu": {
+        "url": "https://raw.githubusercontent.com/7AKMM/rmg-payloads-e3q-dzg1/main/kernelsu/ksud-e3q-S928BXXS6DZG1-ksu332",
+        "size": 3997776,
+        "sha256": "3ca1f17773053969709b71032593706b7fe2954bc7a7dfef45718f022b0fb28a",
+        "version": "3.3.2"
+      }
+    },
+    {
       "payloadId": "e3q-S928BXXS6DZG1-ksu325-working",
       "displayName": "Galaxy S24 Ultra (International) | DZG1 | KernelSU 3.2.5 + SELinux hide (working)",
       "models": [
