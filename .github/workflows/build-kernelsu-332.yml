@@ -64,7 +64,8 @@ jobs:
           source .github/scripts/setup-rust-build.sh aarch64-linux-android 26
           cargo build --release --target aarch64-linux-android --manifest-path userspace/ksud/Cargo.toml
           test -s target/aarch64-linux-android/release/ksud
-          grep -Rh 'cargo:rustc-env=VERSION_CODE=32767' target/aarch64-linux-android/release/build/ksud-*/output | head -n 1
+          echo "ksud built: $(stat -c%s target/aarch64-linux-android/release/ksud) bytes"
+          strings target/aarch64-linux-android/release/ksud | grep -m1 -x '3.3.2'
 
       - name: Collect artifacts and checksums
         run: |
